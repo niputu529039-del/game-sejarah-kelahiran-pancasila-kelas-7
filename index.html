@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Sejarah Kelahiran Pancasila - Kelas 7 SMP</title>
+    <style>
+        :root {
+            --primary: #c62828;
+            --primary-dark: #8e0000;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --border: #e0e0e0;
+            --correct: #2e7d32;
+            --incorrect: #c62828;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0 0 5px 0;
+            font-size: 1.8rem;
+        }
+
+        p.subtitle {
+            margin: 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #111;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f9f9f9;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            accent-color: var(--primary);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        #result-card {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            margin-top: 25px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--correct);
+            margin: 10px 0;
+        }
+
+        .details {
+            font-size: 1.1rem;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Game Kuis Sejarah Kelahiran Pancasila</h1>
+        <p class="subtitle">Mata Pelajaran PPKn / Pendidikan Pancasila - Kelas 7 SMP</p>
+    </header>
+
+    <form id="quiz-form">
+        <div id="quiz-container"></div>
+        <button type="button" class="btn-submit" onclick="calculateScore()">Kirim & Lihat Nilai</button>
+    </form>
+
+    <div id="result-card">
+        <h2>Hasil Kuis Anda</h2>
+        <div class="score-display" id="final-score">0</div>
+        <p class="details" id="score-details"></p>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "1. BPUPKI dibentuk oleh pemerintah pendudukan Jepang pada tanggal...", a: ["1 Maret 1945", "29 Mei 1945", "1 Juni 1945", "17 Agustus 1945"], correct: 0 },
+    { q: "2. Ketua BPUPKI yang ditunjuk oleh pemerintah Jepang adalah...", a: ["Ir. Soekarno", "Dr. K.R.T. Radjiman Wedyodiningrat", "Drs. Mohammad Hatta", "Mr. Soepomo"], correct: 1 },
+    { q: "3. Istilah bahasa Jepang untuk BPUPKI adalah...", a: ["Dokuritsu Junbi Inkai", "Dokuritsu Junbi Cosakai", "Heiho", "PETA"], correct: 1 },
+    { q: "4. Sidang pertama BPUPKI yang membahas dasar negara dilaksanakan pada...", a: ["29 Mei - 1 Juni 1945", "10 - 17 Juli 1945", "18 Agustus 1945", "22 Juni 1945"], correct: 0 },
+    { q: "5. Tokoh yang menyampaikan usulan dasar negara pada tanggal 29 Mei 1945 adalah...", a: ["Mr. Soepomo", "Ir. Soekarno", "Mr. Muhammad Yamin", "Drs. Mohammad Hatta"], correct: 2 },
+    { q: "6. Tokoh yang menyampaikan dasar negara dan mengusulkan nama 'Pancasila' pada 1 Juni 1945 adalah...", a: ["Ir. Soekarno", "Mr. Soepomo", "Mr. Muhammad Yamin", "K.H. Wahid Hasjim"], correct: 0 },
+    { q: "7. Hari Kelahiran Pancasila diperingati setiap tanggal...", a: "18 Agustus", a: ["1 Oktober", "1 Juni", "29 Mei", "17 Agustus"], correct: 1 },
+    { q: "8. Panitia Kecil yang beranggotakan 9 orang tokoh bangsa dikenal dengan nama...", a: ["Panitia Delapan", "Panitia Sembilan", "PPKI", "BPUPKI"], correct: 1 },
+    { q: "9. Hasil rumusan Panitia Sembilan yang memuat rancangan pembukaan UUD dinamakan...", a: ["Dokumen Jakarta", "Piagam Jakarta (Jakarta Charter)", "Teks Proklamasi", "Dekrit Presiden"], correct: 1 },
+    { q: "10. Piagam Jakarta disahkan oleh Panitia Sembilan pada tanggal...", a: ["22 Juni 1945", "1 Juni 1945", "29 Mei 1945", "18 Agustus 1945"], correct: 0 },
+    { q: "11. Sila pertama dalam Piagam Jakarta sebelum mengalami perubahan berbunyi...", a: ["Ketuhanan Yang Maha Esa", "Ketuhanan dengan kewajiban menjalankan syariat Islam bagi pemeluk-pemeluknya", "Kemanusiaan yang adil dan beradab", "Persatuan Indonesia"], correct: 1 },
+    { q: "12. Perubahan rumusan sila pertama Piagam Jakarta dilakukan demi menjaga...", a: ["Keuntungan ekonomi", "Persatuan dan kesatuan bangsa Indonesia", "Hubungan dengan Jepang", "Dukungan negara tetangga"], correct: 1 },
+    { q: "13. Tokoh nasional yang memprakarsai komunikasi untuk merubah sila pertama Piagam Jakarta adalah...", a: ["Ir. Soekarno", "Drs. Mohammad Hatta", "Mr. Soepomo", "Sutan Sjahrir"], correct: 1 },
+    { q: "14. Lembaga yang menggantikan BPUPKI untuk mempersiapkan kemerdekaan Indonesia adalah...", a: ["KNIP", "PPKI", "PETA", "DPA"], correct: 1 },
+    { q: "15. Nama Jepang untuk PPKI adalah...", a: ["Dokuritsu Junbi Cosakai", "Dokuritsu Junbi Inkai", "Jawa Hokokai", "Keibodan"], correct: 1 },
+    { q: "16. Ketua PPKI adalah...", a: ["Dr. Radjiman Wedyodiningrat", "Ir. Soekarno", "Drs. Mohammad Hatta", "Ki Hajar Dewantara"], correct: 1 },
+    { q: "17. PPKI mengesahkan Pancasila sebagai dasar negara Indonesia pada tanggal...", a: ["17 Agustus 1945", "18 Agustus 1945", "1 Juni 1945", "22 Juni 1945"], correct: 1 },
+    { q: "18. Rumusan Pancasila yang sah dan mengikat secara hukum tercantum dalam...", a: ["Batang Tubuh UUD 1945", "Pembukaan UUD 1945 alinea IV", "Piagam Jakarta", "Teks Proklamasi"], correct: 1 },
+    { q: "19. Janji kemerdekaan Indonesia dari Jepang pertama kali disampaikan oleh Perdana Menteri...", a: ["Tojo", "Koiso", "Yamashita", "Terauchi"], correct: 1 },
+    { q: "20. Kota di Jepang yang dijatuhi bom atom oleh Sekutu sehingga mempercepat kemerdekaan Indonesia adalah...", a: ["Tokyo dan Osaka", "Hiroshima dan Nagasaki", "Kyoto dan Yokohama", "Sapporo dan Kobe"], correct: 1 },
+    { q: "21. Jumlah anggota Panitia Sembilan adalah...", a: ["8 orang", "9 orang", "21 orang", "62 orang"], correct: 1 },
+    { q: "22. Tokoh dari golongan keagamaan/Islam yang tergabung dalam Panitia Sembilan adalah...", a: ["Mr. A.A. Maramis", "K.H. Wahid Hasjim", "Mr. Muhammad Yamin", "Drs. Mohammad Hatta"], correct: 1 },
+    { q: "23. Tokoh non-Muslim yang mewakili Indonesia Timur dalam Panitia Sembilan adalah...", a: ["Mr. A.A. Maramis", "I Gusti Ketut Pudja", "Dr. G.S.S.J. Ratulangi", "Latuharhary"], correct: 0 },
+    { q: "24. Gagasan Musyawarah dan Mufakat dalam rumusan dasar negara dikemukakan oleh...", a: ["Ir. Soekarno saja", "Hanya Mr. Yamin", "Ketiga tokoh pengusul dasar negara", "Jepang"], correct: 2 },
+    { q: "25. Salah satu nilai keteladanan dari para pendiri bangsa saat merumuskan Pancasila adalah...", a: ["Mengutamakan kepentingan pribadi", "Mementingkan kelompok sendiri", "Mengutamakan kepentingan bangsa dan negara", "Keras kepala dalam berpendapat"], correct: 2 },
+    { q: "26. Sidang kedua BPUPKI pada tanggal 10-17 Juli 1945 utamanya membahas tentang...", a: ["Dasar Negara", "Rancangan Undang-Undang Dasar", "Teks Proklamasi", "Pemilihan Presiden"], correct: 1 },
+    { q: "27. Pancasila berfungsi sebagai pilar utama kehidupan berbangsa. Arti kata 'Panca' dan 'Sila' adalah...", a: ["Lima Dasar/Alas", "Tiga Pokok", "Satu Pedoman", "Sepuluh Aturan"], correct: 0 },
+    { q: "28. Usulan Ir. Soekarno jika dasar negara diringkas menjadi satu sila saja dinamakan...", a: ["Trisila", "Ekasila", "Dwisila", "Catur Sila"], correct: 1 },
+    { q: "29. Sikap yang ditunjukkan para tokoh Islam ketika menyetujui perubahan kalimat pada Piagam Jakarta adalah...", a: ["Toleransi dan Jiwa Besar", "Pasrah", "Terpaksa", "Apatis"], correct: 0 },
+    { q: "30. Penetapan tanggal 1 Juni sebagai Hari Lahir Pancasila sebagai Hari Libur Nasional diatur melalui...", a: ["Keputusan Presiden No. 24 Tahun 2016", "UUD 1945", "Ketetapan MPR", "UU No. 20 Tahun 2003"], correct: 0 }
+];
+
+function renderQuiz() {
+    const container = document.getElementById("quiz-container");
+    let html = "";
+
+    quizData.forEach((qData, index) => {
+        html += `
+            <div class="question-card">
+                <div class="question-title">${qData.q}</div>
+                <div class="options-group">
+        `;
+        
+        qData.a.forEach((option, optIndex) => {
+            html += `
+                <label class="option-label">
+                    <input type="radio" name="q${index}" value="${optIndex}">
+                    ${option}
+                </label>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function calculateScore() {
+    let score = 0;
+    let correctCount = 0;
+    const totalQuestions = quizData.length;
+
+    quizData.forEach((qData, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && parseInt(selected.value) === qData.correct) {
+            correctCount++;
+        }
+    });
+
+    // Menghitung nilai skala 0-100
+    score = Math.round((correctCount / totalQuestions) * 100);
+
+    // Menampilkan hasil
+    document.getElementById("final-score").innerText = score;
+    document.getElementById("score-details").innerText = 
+        `Jawaban Benar: ${correctCount} dari ${totalQuestions} soal`;
+    
+    const resultCard = document.getElementById("result-card");
+    resultCard.style.display = "block";
+    resultCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Inisialisasi Kuis
+window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
